@@ -14,13 +14,18 @@ import { HeroFeaturedArticlesSection } from './hero-featured-articles-section';
 import { HeroStoryPillarsSection } from './hero-story-pillars';
 
 /**
- * Mốc cuộn để tự mở modal đăng ký: đáy khối đầu (#about — đã có form inline) lên tới giữa màn hình,
- * tức người dùng đã lăn xuống khối 2 (#advise-cad).
+ * Vị trí đáy khối đầu (#about) trên màn hình khi modal tự mở, tính theo tỉ lệ chiều cao màn hình (0 = mép trên, 1 = mép dưới).
+ * Số càng nhỏ thì phải lăn càng xa. 0.5 = giữa màn hình; 0.2 = gần mép trên (khối 2 gần chiếm trọn màn hình).
  */
+const REGISTER_MODAL_TRIGGER_VIEWPORT_RATIO = 0.2;
+
+/** Mốc cuộn (px) để tự mở modal đăng ký: khi người dùng đã lăn qua khối đầu, xuống khối 2 (#advise-cad). */
 const getRegisterModalScrollThreshold = (): number => {
   const aboutEl = document.getElementById('about');
-  return aboutEl ? aboutEl.offsetTop + aboutEl.offsetHeight - window.innerHeight / 2 : window.innerHeight;
+  if (!aboutEl) return window.innerHeight;
+  return aboutEl.offsetTop + aboutEl.offsetHeight - window.innerHeight * REGISTER_MODAL_TRIGGER_VIEWPORT_RATIO;
 };
+
 const DESKTOP_MEDIA_QUERY = '(min-width: 1024px)';
 
 function subscribeDesktopMedia(onChange: () => void): () => void {
