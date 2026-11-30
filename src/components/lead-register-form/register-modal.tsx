@@ -10,11 +10,14 @@ export interface RegisterModalProps {
   onClose?: () => void;
   /** Tự mở modal sau N ms kể từ khi component mount (mỗi lần vào trang). */
   autoOpenDelayMs?: number;
+  /** Tự mở modal khi giá trị chuyển sang `true` (VD: đã cuộn qua một mốc). Đóng rồi thì không tự mở lại. */
+  autoOpen?: boolean;
 }
 
 /** Modal "Đăng ký sử dụng XT Tech XMS Fab" dùng chung cho các trang public. */
-export function RegisterModal({ isOpen, onClose, autoOpenDelayMs }: RegisterModalProps) {
+export function RegisterModal({ isOpen, onClose, autoOpenDelayMs, autoOpen = false }: RegisterModalProps) {
   const [isAutoOpen, setIsAutoOpen] = useState(false);
+  const [isAutoOpenDismissed, setIsAutoOpenDismissed] = useState(false);
 
   useEffect(() => {
     if (autoOpenDelayMs === undefined) return;
@@ -22,9 +25,10 @@ export function RegisterModal({ isOpen, onClose, autoOpenDelayMs }: RegisterModa
     return () => window.clearTimeout(timer);
   }, [autoOpenDelayMs]);
 
-  const open = Boolean(isOpen) || isAutoOpen;
+  const open = Boolean(isOpen) || isAutoOpen || (autoOpen && !isAutoOpenDismissed);
   const handleClose = () => {
     setIsAutoOpen(false);
+    if (autoOpen) setIsAutoOpenDismissed(true);
     onClose?.();
   };
 

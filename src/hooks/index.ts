@@ -1,5 +1,6 @@
 export { default as useDebounce } from './use-debounce';
 export { useInfiniteScroll } from './use-infinite-scroll';
+export { useScrolledPast } from './use-scrolled-past';
 export { useLocalToday } from './use-local-today';
 export { useMediaQuery } from './use-media-query';
 export { useQueryParam } from './use-query-param';

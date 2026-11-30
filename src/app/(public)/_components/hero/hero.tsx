@@ -4,6 +4,7 @@ import React, { useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import { ArrowLeft, ArrowRight, CheckCircle2, FileSpreadsheet } from 'lucide-react';
 import { RegisterInlineForm, RegisterModal } from '@/components';
+import { useScrolledPast } from '@/hooks';
 import { HERO_HIGHLIGHTS } from './hero.constants';
 import { HeroAdviseCadSection } from './hero-advise-cad-section';
 import { HeroBrandsSection } from './hero-brands-section';
@@ -12,7 +13,14 @@ import { HeroDashboardMockup } from './hero-dashboard-mockup';
 import { HeroFeaturedArticlesSection } from './hero-featured-articles-section';
 import { HeroStoryPillarsSection } from './hero-story-pillars';
 
-const AUTO_REGISTER_DELAY_MS = 8000;
+/**
+ * Mốc cuộn để tự mở modal đăng ký: đáy khối đầu (#about — đã có form inline) lên tới giữa màn hình,
+ * tức người dùng đã lăn xuống khối 2 (#advise-cad).
+ */
+const getRegisterModalScrollThreshold = (): number => {
+  const aboutEl = document.getElementById('about');
+  return aboutEl ? aboutEl.offsetTop + aboutEl.offsetHeight - window.innerHeight / 2 : window.innerHeight;
+};
 const DESKTOP_MEDIA_QUERY = '(min-width: 1024px)';
 
 function subscribeDesktopMedia(onChange: () => void): () => void {
@@ -30,6 +38,7 @@ export const Hero = () => {
   const [inlineResetKey, setInlineResetKey] = useState(0);
 
   const isRegisterMode = manualRegisterMode ?? isDesktop;
+  const hasScrolledPastHero = useScrolledPast(getRegisterModalScrollThreshold);
 
   const handleCloseInline = () => {
     setManualRegisterMode(false);
@@ -160,8 +169,8 @@ export const Hero = () => {
       </div>
       <HeroConsultationSection />
 
-      {/* Mỗi lần vào trang chủ đều tự mở modal đăng ký sau 8s */}
-      <RegisterModal autoOpenDelayMs={AUTO_REGISTER_DELAY_MS} />
+      {/* Lăn qua khối đầu (sang khối 2) thì tự mở modal đăng ký — 1 lần mỗi lượt vào trang */}
+      <RegisterModal autoOpen={hasScrolledPastHero} />
     </div>
   );
 };
