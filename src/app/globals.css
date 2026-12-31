@@ -1,0 +1,148 @@
+@import './../styles/font.css';
+@import './../styles/color.css';
+@import './../styles/remake.css';
+@import './../styles/scrollbar.css';
+@import './../styles/news-media.css';
+@import './../styles/introduce.css';
+@import './../styles/slide-curtain.css';
+@import './../styles/account-glass.css';
+@import 'tailwindcss';
+
+:root {
+  --background: #ffffff;
+  --foreground: #171717;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-lexend), sans-serif;
+  --font-body: var(--font-be-vietnam), var(--font-lexend), sans-serif;
+  --font-heading: var(--font-lexend), sans-serif;
+  --font-mono: var(--font-geist-mono), monospace;
+  --radius-block: 8px;
+  --radius-control: 8px;
+  --animate-rise: rise 0.32s ease-out backwards;
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-lexend), 'Lexend', sans-serif;
+}
+
+/* Giao diện chat (/chat) chỉ dùng Be Vietnam Pro. Đổi ngay biến ở <html> để cả lớp phủ gắn vào <body> (drawer, hộp thoại, thông báo) cũng theo */
+html:has([data-chat-font]) {
+  --font-lexend: var(--font-be-vietnam);
+}
+
+/* ================= SMOOTH HERO & UI ANIMATIONS ================= */
+@keyframes floatSlow {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+@keyframes pulseGlow {
+  0%, 100% {
+    opacity: 0.5;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.85;
+    transform: scale(1.04);
+  }
+}
+
+@keyframes scanLaser {
+  0% {
+    top: 0%;
+    opacity: 0.8;
+  }
+  50% {
+    top: 92%;
+    opacity: 1;
+  }
+  100% {
+    top: 0%;
+    opacity: 0.8;
+  }
+}
+
+.animate-float-slow {
+  animation: floatSlow 5s ease-in-out infinite;
+}
+
+.animate-float-delayed {
+  animation: floatSlow 6s ease-in-out 2s infinite;
+}
+
+.animate-pulse-glow {
+  animation: pulseGlow 4s ease-in-out infinite;
+}
+
+.animate-scan-laser {
+  animation: scanLaser 2.5s ease-in-out infinite;
+}
+
+@keyframes socialProofProgress {
+  0% {
+    width: 0%;
+  }
+  100% {
+    width: 100%;
+  }
+}
+
+@keyframes socialProofSwap {
+  0% {
+    opacity: 0.2;
+    transform: translateY(8px) scale(0.98);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0px) scale(1);
+  }
+}
+
+.animate-social-swap {
+  animation: socialProofSwap 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Tin vừa được nhảy tới (bấm trích dẫn, kết quả tìm): bong bóng đậm lên như lúc được chọn rồi mờ dần. */
+[data-flash] [data-bubble] {
+  position: relative;
+  animation: bubble-flash 1.8s ease-in forwards;
+}
+[data-flash] [data-bubble]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none;
+  border: 2px solid var(--color-primary);
+  border-radius: inherit;
+  animation: bubble-flash-ring 1.8s ease-in forwards;
+}
+@keyframes bubble-flash {
+  0%, 50% { filter: brightness(0.9); }
+  100% { filter: brightness(1); }
+}
+@keyframes bubble-flash-ring {
+  0%, 50% { opacity: 1; }
+  100% { opacity: 0; }
+}

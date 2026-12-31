@@ -1,0 +1,183 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <application
+        android:allowBackup="true"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/AppTheme">
+        <activity
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|locale|smallestScreenSize|screenLayout|uiMode|navigation|density"
+            android:name=".MainActivity"
+            android:label="@string/title_activity_main"
+            android:theme="@style/AppTheme.NoActionBarLaunch"
+            android:launchMode="singleTask"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- Đích của bảng "Chia sẻ": chép tệp rồi mở app. Cố ý không gắn vào MainActivity (singleTask, xử lý cuộc gọi).
+             Không khai text/plain và */*: không nhận chữ, link.
+             Không dùng excludeFromRecents: chuyển app giữa chừng thì hệ thống hủy luôn màn này (mất quyền đọc tệp,
+             không quay lại được). autoRemoveFromRecents tự gỡ thẻ khỏi "Gần đây" khi xong. -->
+        <activity
+            android:name=".ShareReceiverActivity"
+            android:exported="true"
+            android:label="@string/app_name"
+            android:autoRemoveFromRecents="true"
+            android:taskAffinity=""
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|locale|smallestScreenSize|screenLayout|uiMode|navigation|density"
+            android:theme="@android:style/Theme.DeviceDefault.Light.Dialog.NoActionBar.MinWidth">
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="image/*" />
+                <data android:mimeType="video/*" />
+                <data android:mimeType="audio/*" />
+                <data android:mimeType="application/*" />
+                <data android:mimeType="text/csv" />
+                <data android:mimeType="text/comma-separated-values" />
+                <data android:mimeType="text/xml" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.SEND_MULTIPLE" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="image/*" />
+                <data android:mimeType="video/*" />
+                <data android:mimeType="audio/*" />
+                <data android:mimeType="application/*" />
+                <data android:mimeType="text/csv" />
+                <data android:mimeType="text/comma-separated-values" />
+                <data android:mimeType="text/xml" />
+            </intent-filter>
+        </activity>
+
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/file_paths" />
+        </provider>
+
+        <!-- Thông báo đẩy (FCM): icon trắng đơn sắc + màu nhấn + kênh mặc định trùng kênh JS tạo (id "chat") -->
+        <meta-data android:name="com.google.firebase.messaging.default_notification_icon" android:resource="@drawable/ic_stat_notification" />
+        <meta-data android:name="com.google.firebase.messaging.default_notification_color" android:resource="@color/notification_accent" />
+        <meta-data android:name="com.google.firebase.messaging.default_notification_channel_id" android:value="chat" />
+
+        <!-- Nhận FCM: CallMessagingService kế thừa MessagingService của plugin push (type=call/call_cancel tự xử lý,
+             còn lại chuyển cho lớp cha). Chỉ MỘT dịch vụ được nhận MESSAGING_EVENT nên gỡ khai báo gốc của plugin
+             (lớp vẫn nằm trong APK để PushNotificationsPlugin dùng). -->
+        <service
+            android:name=".CallMessagingService"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.google.firebase.MESSAGING_EVENT" />
+            </intent-filter>
+        </service>
+        <service
+            android:name="com.capacitorjs.plugins.pushnotifications.MessagingService"
+            tools:node="remove" />
+
+        <!-- Màn hình cuộc gọi đến native (đích của thông báo cuộc gọi: bấm thân + toàn màn hình).
+             Task riêng (taskAffinity rỗng, không hiện trong Gần đây) để Từ chối không kéo app ERP lên.
+             showWhenLocked/turnScreenOn khai cố định được vì màn hình chỉ có tên người gọi, không có dữ liệu ERP
+             (MainActivity vẫn chỉ bật bằng code khi được mở để nghe máy). -->
+        <activity
+            android:name=".IncomingCallActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:launchMode="singleTop"
+            android:screenOrientation="portrait"
+            android:showWhenLocked="true"
+            android:taskAffinity=""
+            android:theme="@style/AppTheme.IncomingCall"
+            android:turnScreenOn="true"
+            tools:ignore="DiscouragedApi,LockedOrientationActivity" />
+
+        <!-- Nút "Từ chối" trên thông báo cuộc gọi đến (chỉ nhận PendingIntent nội bộ) -->
+        <receiver
+            android:name=".CallActionReceiver"
+            android:exported="false" />
+
+        <!-- Giữ micro trong lúc đang gọi (Android 11+ im lặng micro của app ở nền nếu thiếu dịch vụ kiểu microphone).
+             Chỉ chạy suốt một cuộc gọi: JS bật khi cuộc gọi bắt đầu, tắt khi kết thúc. -->
+        <service
+            android:name=".CallForegroundService"
+            android:enabled="true"
+            android:exported="false"
+            android:foregroundServiceType="microphone" />
+
+        <!-- Đổ chuông cuộc gọi đến khi app không mở (tự phát chuông + rung). shortService chỉ là đường lùi để gỡ
+             an toàn khi hệ thống từ chối kiểu phoneCall. -->
+        <service
+            android:name=".CallRingService"
+            android:enabled="true"
+            android:exported="false"
+            android:foregroundServiceType="phoneCall|shortService"
+            android:stopWithTask="false" />
+
+        <!-- Dịch vụ định vị chạy ngầm liên tục chuẩn như Zalo/Grab (kể cả khi vuốt tắt app) -->
+        <service
+            android:name=".TrackingLocationService"
+            android:enabled="true"
+            android:exported="false"
+            android:foregroundServiceType="location"
+            android:stopWithTask="false"
+        />
+    </application>
+
+    <!-- Permissions -->
+    <!-- 1. Quyền định vị GPS chính xác cao -->
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+
+    <!-- 2. Quyền định vị chạy ngầm (Android 10+) khi tắt màn hình / đóng app -->
+    <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />
+
+    <!-- 3. Quyền giữ dịch vụ nền (Foreground Service) không bị Android tắt -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
+    <!-- 4. Quyền hiển thị thông báo trên thanh trạng thái (Android 13+) -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- 5. Quyền giữ CPU thức tạm thời khi gửi gói tin và xin miễn trừ tiết kiệm pin -->
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+
+    <!-- Quyền Camera chụp ảnh chấm công khuôn mặt -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <uses-feature android:name="android.hardware.camera.autofocus" android:required="false" />
+    <!-- Quyền đọc ảnh từ bộ nhớ (khi cần tải ảnh avatar/chứng từ) -->
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
+    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
+    <!-- Bảng chọn ảnh/video tự dựng trong chat (NativeMedia): video + Android 14 cho chọn "một số ảnh" -->
+    <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" />
+    <uses-permission android:name="android.permission.READ_MEDIA_VISUAL_USER_SELECTED" />
+
+    <!-- Cuộc gọi đến: micro cho WebRTC, chỉnh âm thanh, rung chuông, và màn hình cuộc gọi toàn màn hình trên khóa máy.
+         Lưu ý: Activity KHÔNG khai báo showWhenLocked/turnScreenOn trong manifest, MainActivity bật bằng code khi do cuộc gọi mở. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <!-- Android 12+: liệt kê / chọn tai nghe Bluetooth cho cuộc gọi -->
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_PHONE_CALL" />
+    <uses-permission android:name="android.permission.MANAGE_OWN_CALLS" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
+    <!-- Để CallRingService tự mở màn hình cuộc gọi từ nền trên máy gỡ thông báo (người dùng tự bật trong Cài đặt) -->
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+
+    <!-- Quyền tự động cài đặt bản cập nhật APK nội bộ (In-App APK Installer) -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+</manifest>

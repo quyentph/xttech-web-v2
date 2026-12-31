@@ -1,0 +1,156 @@
+:root {
+  --color-primary-raw: #045863; /*  - Cyan tối hơn giúp nổi bật chữ trắng */
+  --color-secondary-raw: #045863; /* #E7F9FC */
+
+  --color-success-raw: 16 185 129; /* #10B981 */
+  --color-danger-raw: 239 68 68; /* #EF4444 */
+  --color-warning-raw: 245 158 11; /* #F59E0B */
+  --color-info-raw: 59 130 246; /* #3B82F6 */
+
+  /* Custom status colors for badges */
+  --st-pending: #a6754c;
+  --st-pending-bg: #2e241b;
+
+  --st-progress: #509fe2;
+  --st-progress-bg: #142434;
+
+  --st-submitted: #755cba;
+  --st-submitted-bg: #211c32;
+
+  --st-review: #b7af4d;
+  --st-review-bg: #2b2817;
+
+  --st-success: #5dc070;
+  --st-success-bg: #1d2a20;
+
+  --st-failed: #d87767;
+  --st-failed-bg: #30211e;
+
+  --st-expired: #888888;
+  --st-expired-bg: #222222;
+
+  --curtain-lead-raw: #e7f9fc; /* Lớp mở đường của màn che vào hệ thống */
+
+  /* Màu nhấn & nền gradient trang chủ công khai (hero) */
+  --hero-accent-raw: linear-gradient(135deg, #0097b2 0%, #4eb622 100%);
+  --hero-accent-hover-raw: linear-gradient(135deg, #00849c 0%, #43a31c 100%);
+  --hero-accent-from: #0097b2;
+  --hero-accent-to: #4eb622;
+  --hero-accent-solid: #0097b2;
+  --hero-ink-raw: #ffffff;
+  --hero-bg-from-raw: #02262c;
+  --hero-bg-to-raw: #02333a;
+}
+
+@theme inline {
+  --color-primary: var(--color-primary-raw);
+  --color-secondary: var(--color-secondary-raw);
+
+  --color-curtain-lead: var(--curtain-lead-raw);
+  --color-hero-accent: var(--hero-accent-solid);
+  --color-hero-accent-hover: #00849c;
+  --color-hero-ink: var(--hero-ink-raw);
+  --color-hero-bg-from: var(--hero-bg-from-raw);
+  --color-hero-bg-to: var(--hero-bg-to-raw);
+
+  --color-success: rgb(var(--color-success-raw));
+  --color-danger: rgb(var(--color-danger-raw));
+  --color-warning: rgb(var(--color-warning-raw));
+  --color-info: rgb(var(--color-info-raw));
+
+  /* Map custom status colors */
+  --color-st-pending: var(--st-pending);
+  --color-st-pending-bg: var(--st-pending-bg);
+
+  --color-st-progress: var(--st-progress);
+  --color-st-progress-bg: var(--st-progress-bg);
+
+  --color-st-submitted: var(--st-submitted);
+  --color-st-submitted-bg: var(--st-submitted-bg);
+
+  --color-st-review: var(--st-review);
+  --color-st-review-bg: var(--st-review-bg);
+
+  --color-st-success: var(--color-st-success);
+  --color-st-success-bg: var(--st-success-bg);
+
+  --color-st-failed: var(--st-failed);
+  --color-st-failed-bg: var(--st-failed-bg);
+
+  --color-st-expired: var(--st-expired);
+  --color-st-expired-bg: var(--st-expired-bg);
+}
+
+/* ================= GRADIENT ACCENT UTILITIES (#0097b2 -> #4eb622) ================= */
+.bg-hero-accent {
+  background-image: linear-gradient(135deg, #0097b2 0%, #4eb622 100%) !important;
+  color: #ffffff !important;
+}
+
+.bg-hero-accent:hover,
+.hover\:bg-hero-accent-hover:hover {
+  background-image: linear-gradient(135deg, #00849c 0%, #43a31c 100%) !important;
+  color: #ffffff !important;
+}
+
+.text-hero-accent {
+  background: linear-gradient(135deg, #0097b2 0%, #4eb622 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  display: inline-block;
+}
+
+svg.text-hero-accent,
+.text-hero-accent svg {
+  color: #4eb622 !important;
+  stroke: currentColor !important;
+  -webkit-text-fill-color: initial !important;
+}
+
+.border-hero-accent {
+  border-color: #0097b2 !important;
+}
+
+@keyframes footer-bar-slide {
+  0%,
+  100% {
+    transform: translateX(0%);
+  }
+  50% {
+    transform: translateX(100%);
+  }
+}
+
+.animate-footer-bar-slide {
+  animation: footer-bar-slide 2.8s ease-in-out infinite;
+}
+
+@keyframes pillar-card-in {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale(0.98);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.animate-pillar-card-in {
+  animation: pillar-card-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes social-toast-in {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.animate-social-toast-in {
+  animation: social-toast-in 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
